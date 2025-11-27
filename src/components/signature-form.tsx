@@ -99,11 +99,7 @@ export function SignatureForm() {
   };
 
   const onSubmit = (data: FormData) => {
-    console.log('Form Submitted:', data);
-    toast({
-      title: 'Document Submitted!',
-      description: 'Your signed document has been successfully submitted.',
-    });
+    // This is a no-op because the submit button is removed.
   };
 
   return (
@@ -178,7 +174,6 @@ export function SignatureForm() {
         </CardContent>
         <CardFooter className="flex justify-end gap-4 no-print border-t pt-6">
           <Button type="button" variant="outline" onClick={handlePrint}><Printer className="mr-2 h-4 w-4" /> Print</Button>
-          <Button type="submit" disabled={isSubmitting} className="bg-accent text-accent-foreground hover:bg-accent/90"><Send className="mr-2 h-4 w-4" /> Submit Document</Button>
         </CardFooter>
       </form>
     </Card>
