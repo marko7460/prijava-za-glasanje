@@ -20,7 +20,7 @@ const TextToSignatureOutputSchema = z.object({
   signature: z
     .string()
     .describe(
-      'A stylized signature as a data URI that must include a MIME type and use Base64 encoding. Expected format: \'data:<mimetype>;base64,<encoded_data>\'.' // keep the escaping
+      'A stylized signature as a data URI that must include a MIME type and use Base64 encoding. Expected format: \'data:<mimetype>;base64,<encoded_data>\'.'
     ),
 });
 export type TextToSignatureOutput = z.infer<typeof TextToSignatureOutputSchema>;
@@ -28,17 +28,6 @@ export type TextToSignatureOutput = z.infer<typeof TextToSignatureOutputSchema>;
 export async function textToSignature(input: TextToSignatureInput): Promise<TextToSignatureOutput> {
   return textToSignatureFlow(input);
 }
-
-const prompt = ai.definePrompt({
-  name: 'textToSignaturePrompt',
-  input: {schema: TextToSignatureInputSchema},
-  output: {schema: TextToSignatureOutputSchema},
-  prompt: `You are a signature generator.  You will take the given text and generate a stylized signature of it.
-
-Text: {{{text}}}
-
-Please return the signature as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'. The data should encode a PNG image.`, // keep the escaping
-});
 
 const textToSignatureFlow = ai.defineFlow(
   {
@@ -48,7 +37,7 @@ const textToSignatureFlow = ai.defineFlow(
   },
   async input => {
     const {media} = await ai.generate({
-      prompt: `generate a signature of {{{text}}}`,
+      prompt: `generate a signature of ${input.text}`,
       model: 'googleai/imagen-4.0-fast-generate-001',
     });
 

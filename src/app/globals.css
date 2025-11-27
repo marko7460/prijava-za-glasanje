@@ -2,10 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-body {
-  font-family: Arial, Helvetica, sans-serif;
-}
-
 @layer base {
   :root {
     --background: 222 59% 90%;
@@ -90,9 +86,6 @@ body {
 @layer utilities {
   .no-print {
     @apply print:hidden;
-  }
-  .signature-image-color {
-    filter: brightness(0) saturate(100%) invert(18%) sepia(50%) saturate(3025%) hue-rotate(211deg) brightness(96%) contrast(93%);
   }
 }
 

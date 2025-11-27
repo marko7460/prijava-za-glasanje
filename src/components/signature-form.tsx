@@ -4,31 +4,33 @@ import { useState } from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { textToSignature } from '@/ai/flows/text-to-signature';
 
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/hooks/use-toast';
 import { SignaturePad } from '@/components/signature-pad';
-import { Loader2, PenLine, Printer, Send, Sparkles } from 'lucide-react';
+import { Printer } from 'lucide-react';
 import Image from 'next/image';
 
 const formSchema = z.object({
-  fullName: z.string().min(2, { message: 'Full name must be at least 2 characters.' }),
-  email: z.string().email({ message: 'Please enter a valid email address.' }),
-  signature: z.string().min(1, { message: 'A signature is required.' }),
+  fullName: z.string().min(1, { message: 'Име и презиме је обавезно.' }),
+  placeOfBirth: z.string().min(1, { message: 'Место рођења је обавезно.' }),
+  jmbg: z.string().min(1, { message: 'ЈМБГ је обавезан.' }),
+  addressSerbia: z.string().min(1, { message: 'Адреса у Србији је обавезна.' }),
+  addressAbroad: z.string().min(1, { message: 'Адреса у иностранству је обавезна.' }),
+  votingCity: z.string().min(1, { message: 'Град гласања је обавезан.' }),
+  date: z.string().min(1, { message: 'Датум је обавезан.' }),
+  phone: z.string().min(1, { message: 'Телефон је обавезан.' }),
+  email: z.string().email({ message: 'Унесите важећу и-мејл адресу.' }),
+  signature: z.string().min(1, { message: 'Потпис је обавезан.' }),
 });
 
 type FormData = z.infer<typeof formSchema>;
 
 export function SignatureForm() {
-  const [signatureType, setSignatureType] = useState<'draw' | 'generate'>('draw');
   const [drawnSignature, setDrawnSignature] = useState('');
-  const [generatedSignature, setGeneratedSignature] = useState('');
-  const [isGenerating, setIsGenerating] = useState(false);
   const { toast } = useToast();
 
   const {
@@ -36,62 +38,29 @@ export function SignatureForm() {
     handleSubmit,
     setValue,
     control,
-    formState: { errors, isSubmitting },
     watch,
+    formState: { errors },
   } = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      fullName: '',
-      email: '',
+      fullName: 'Марко Влаховић',
+      placeOfBirth: 'Београд, Србија',
+      jmbg: '0704985710217',
+      addressSerbia: 'Стевана Дукића 24/25, 11060 Београд',
+      addressAbroad: '692 Citadel Parade, V6B1W8 Vancouver, BC, Canada',
+      votingCity: 'Ванкувер, Канада',
+      date: '11/06/2023',
+      phone: '+17786805478',
+      email: 'vlahovic74@gmail.com',
       signature: '',
     },
   });
 
-  const fullName = watch('fullName');
   const signatureData = watch('signature');
 
-  const handleSignatureTypeChange = (value: string) => {
-    const type = value as 'draw' | 'generate';
-    setSignatureType(type);
-    setValue('signature', type === 'draw' ? drawnSignature : generatedSignature, { shouldValidate: true });
-  };
-  
   const handleDrawnSignatureChange = (signature: string) => {
     setDrawnSignature(signature);
-    if (signatureType === 'draw') {
-      setValue('signature', signature, { shouldValidate: true });
-    }
-  };
-
-  const handleGenerateSignature = async () => {
-    if (!fullName) {
-      toast({
-        variant: 'destructive',
-        title: 'Full Name Required',
-        description: 'Please enter your full name before generating a signature.',
-      });
-      return;
-    }
-    setIsGenerating(true);
-    setGeneratedSignature('');
-    try {
-      const result = await textToSignature({ text: fullName });
-      if (result.signature) {
-        setGeneratedSignature(result.signature);
-        if (signatureType === 'generate') {
-          setValue('signature', result.signature, { shouldValidate: true });
-        }
-      }
-    } catch (error) {
-      console.error('Error generating signature:', error);
-      toast({
-        variant: 'destructive',
-        title: 'Generation Failed',
-        description: 'Could not generate a signature. Please try again.',
-      });
-    } finally {
-      setIsGenerating(false);
-    }
+    setValue('signature', signature, { shouldValidate: true });
   };
 
   const handlePrint = () => {
@@ -100,82 +69,100 @@ export function SignatureForm() {
 
   const onSubmit = (data: FormData) => {
     // This is a no-op because the submit button is removed.
+    console.log(data);
   };
 
   return (
-    <Card className="w-full printable-area">
+    <Card className="w-full printable-area shadow-lg bg-white font-serif text-black">
       <form onSubmit={handleSubmit(onSubmit)}>
-        <CardHeader>
-          <CardTitle className="font-headline text-primary">Service Agreement</CardTitle>
-          <CardDescription>
-            Please fill out the form below and provide your signature.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          <div className="grid sm:grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="fullName">Full Name</Label>
-              <Input id="fullName" {...register('fullName')} placeholder="John Doe" />
-              {errors.fullName && <p className="text-sm text-destructive">{errors.fullName.message}</p>}
+        <CardContent className="p-8 sm:p-12 space-y-4">
+          <div className="text-center space-y-4 mb-8">
+            <p className="text-sm">
+              У складу са чланом 16. став 1. Закона о Јединственом бирачком списку
+              (,,Службени гласник Републике Србије" број 104/2009 и 99/2011) подносим:
+            </p>
+            <h1 className="font-bold text-lg tracking-wider">ЗАХТЕВ</h1>
+            <h2 className="font-bold text-lg tracking-wider">
+              ЗА УПИС У БИРАЧКИ СПИСАК ПОДАТКА<br />
+              ДА ЋЕ БИРАЧ ГЛАСАТИ У ИНОСТРАНСТВУ
+            </h2>
+          </div>
+
+          <div className="space-y-6">
+            <FormFieldItem label="1. Име и презиме:" name="fullName" register={register} errors={errors} />
+            <FormFieldItem label="2. Место рођења:" name="placeOfBirth" register={register} errors={errors} />
+            <FormFieldItem label="3. Јединствени матични број грађана:" name="jmbg" register={register} errors={errors} />
+            <FormFieldItem label="4. Адреса пребивалишта у Србији:" name="addressSerbia" register={register} errors={errors} />
+            <FormFieldItem label="5. Адреса боравка у иностранству:" name="addressAbroad" register={register} errors={errors} />
+            <FormFieldItem label="6. Град, држава – где желим да гласам у иностранству:" name="votingCity" register={register} errors={errors} />
+          </div>
+
+          <p className="text-sm pt-8">
+            Уз захтев прилажем копију пасоша/личне карте Републике Србије.
+          </p>
+          
+          <div className="grid grid-cols-3 gap-8 pt-8">
+            <div className="col-span-1">
+              <FormFieldItem label="(датум)" name="date" register={register} errors={errors} labelInside={true} />
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="email">Email Address</Label>
-              <Input id="email" type="email" {...register('email')} placeholder="john.doe@example.com" />
-              {errors.email && <p className="text-sm text-destructive">{errors.email.message}</p>}
+            <div className="col-span-2 text-right">
+              
             </div>
           </div>
           
-          <div className="space-y-2">
-            <Label>Signature</Label>
-            <Tabs defaultValue="draw" onValueChange={handleSignatureTypeChange} className="w-full no-print">
-              <TabsList className="grid w-full grid-cols-2 bg-secondary/50">
-                <TabsTrigger value="draw"><PenLine className="mr-2 h-4 w-4" /> Draw</TabsTrigger>
-                <TabsTrigger value="generate"><Sparkles className="mr-2 h-4 w-4" /> Generate</TabsTrigger>
-              </TabsList>
-              <TabsContent value="draw" className="mt-4">
-                <SignaturePad onSignatureChange={handleDrawnSignatureChange} />
-              </TabsContent>
-              <TabsContent value="generate" className="mt-4">
-                <div className="space-y-4">
-                  <p className="text-sm text-muted-foreground">
-                    Your signature will be generated based on the "Full Name" you entered above.
-                  </p>
-                  <Button type="button" onClick={handleGenerateSignature} disabled={isGenerating || !fullName}>
-                    {isGenerating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
-                    Generate with AI
-                  </Button>
-                  {isGenerating && <div className="flex justify-center items-center h-48 bg-white rounded-lg border border-dashed"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>}
-                  {generatedSignature && !isGenerating && (
-                    <div className="p-4 bg-white rounded-lg border border-dashed flex justify-center items-center h-48">
-                      <Image src={generatedSignature} alt="Generated Signature" width={300} height={150} className="signature-image-color" style={{ objectFit: 'contain' }} />
-                    </div>
-                  )}
-                </div>
-              </TabsContent>
-            </Tabs>
-            
-            <Controller name="signature" control={control} render={({ field }) => <input type="hidden" {...field} />} />
+          <div className="space-y-6 pt-4">
+             <FormFieldItem label="(телефон)" name="phone" register={register} errors={errors} labelInside={true} />
+             <FormFieldItem label="(и-мејл)" name="email" type="email" register={register} errors={errors} labelInside={true} />
+          </div>
 
-            <div className="hidden print:block pt-4">
-                <p className="text-sm text-gray-600 mb-4">By signing, I agree to the terms and conditions.</p>
-                {signatureData ? (
-                    <div className="border-t border-gray-300 pt-4">
-                        <p className="text-sm text-gray-500">Signature:</p>
-                        <Image src={signatureData} alt="User Signature" width={200} height={100} className="mt-2" />
-                    </div>
-                ) : (
-                    <div className="border-t border-gray-300 pt-4">
-                        <p className="text-sm text-gray-500">[No Signature Provided]</p>
-                    </div>
-                )}
-            </div>
-            {errors.signature && <p className="text-sm text-destructive pt-2 no-print">{errors.signature.message}</p>}
+
+          <div className="space-y-2 pt-8 no-print">
+            <Label className="font-normal">Потпис:</Label>
+            <SignaturePad onSignatureChange={handleDrawnSignatureChange} />
+            {errors.signature && <p className="text-sm text-red-600 pt-1">{errors.signature.message}</p>}
+          </div>
+          
+          <Controller name="signature" control={control} render={({ field }) => <input type="hidden" {...field} />} />
+
+          <div className="hidden print:block pt-12">
+              {signatureData ? (
+                  <div className="pt-4">
+                      <Image src={signatureData} alt="User Signature" width={200} height={100} className="mt-2" />
+                      <div className="border-t border-black w-72"></div>
+                      <p className="text-sm text-center w-72">(потпис)</p>
+                  </div>
+              ) : (
+                  <div className="pt-4">
+                      <div className="border-t border-black w-72"></div>
+                      <p className="text-sm text-center w-72">(потпис)</p>
+                  </div>
+              )}
           </div>
         </CardContent>
-        <CardFooter className="flex justify-end gap-4 no-print border-t pt-6">
-          <Button type="button" variant="outline" onClick={handlePrint}><Printer className="mr-2 h-4 w-4" /> Print</Button>
-        </CardFooter>
+        <div className="flex justify-end gap-4 no-print border-t pt-6 p-8">
+          <Button type="button" variant="outline" onClick={handlePrint} className="text-black border-black"><Printer className="mr-2 h-4 w-4" /> Штампај</Button>
+        </div>
       </form>
     </Card>
+  );
+}
+
+
+function FormFieldItem({ label, name, type = 'text', register, errors, labelInside = false }: any) {
+  const hasError = errors[name];
+  return (
+    <div className="flex items-baseline">
+      {!labelInside && <label htmlFor={name} className="w-1/3 text-sm flex-shrink-0">{label}</label>}
+      <div className="flex-grow">
+        <Input
+          id={name}
+          type={type}
+          {...register(name)}
+          className={`bg-transparent border-0 border-b-2 border-dotted border-black rounded-none p-1 text-sm w-full focus:outline-none focus:ring-0 focus:border-solid ${hasError ? 'border-red-500' : ''}`}
+        />
+        {labelInside && <label htmlFor={name} className="text-xs text-center block pt-1">{label}</label>}
+        {hasError && <p className="text-sm text-red-600 pt-1">{errors[name].message}</p>}
+      </div>
+    </div>
   );
 }

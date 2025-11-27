@@ -32,10 +32,11 @@ export function SignaturePad({ onSignatureChange, className }: SignaturePadProps
     const resizeCanvas = () => {
       const parent = canvas.parentElement;
       if (parent) {
-        // Save and restore context to prevent settings reset on resize
         const { strokeStyle, lineWidth, lineCap, lineJoin } = ctx;
+        const data = ctx.getImageData(0, 0, canvas.width, canvas.height);
         canvas.width = parent.clientWidth;
-        canvas.height = parent.clientHeight;
+        canvas.height = 192; // h-48
+        ctx.putImageData(data, 0, 0);
         ctx.strokeStyle = strokeStyle;
         ctx.lineWidth = lineWidth;
         ctx.lineCap = lineCap;
@@ -43,8 +44,8 @@ export function SignaturePad({ onSignatureChange, className }: SignaturePadProps
       }
     };
     
-    ctx.strokeStyle = '#1E3A8A';
-    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = '#000';
+    ctx.lineWidth = 2;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     
@@ -104,19 +105,19 @@ export function SignaturePad({ onSignatureChange, className }: SignaturePadProps
       canvas.removeEventListener('touchstart', startDrawing);
       canvas.removeEventListener('touchmove', draw);
       canvas.removeEventListener('touchend', stopDrawing);
-      canvas.removeEventListener('touchcancel', stopDrawing);
+      canvas.addEventListener('touchcancel', stopDrawing);
     };
   }, [isDrawing, onSignatureChange]);
 
   return (
-    <div className="relative w-full h-48 rounded-lg bg-white border border-dashed border-input">
+    <div className="relative w-full h-48 rounded-lg bg-white border border-dashed border-gray-400">
       <canvas ref={canvasRef} className="w-full h-full" />
       <Button
         type="button"
         variant="ghost"
         size="icon"
         onClick={clearCanvas}
-        className="absolute top-2 right-2 text-muted-foreground hover:text-destructive no-print"
+        className="absolute top-2 right-2 text-gray-500 hover:text-red-600 no-print"
         aria-label="Clear signature"
       >
         <Trash2 className="h-5 w-5" />
