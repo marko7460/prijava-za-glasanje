@@ -75,20 +75,20 @@ export function SignatureForm() {
   return (
     <Card className="w-full printable-area shadow-lg bg-white font-serif text-black">
       <form onSubmit={handleSubmit(onSubmit)}>
-        <CardContent className="p-8 sm:p-12 space-y-2">
-          <div className="text-center space-y-2 mb-6">
+        <CardContent className="p-8 sm:p-12 space-y-1">
+          <div className="text-center space-y-1 mb-4">
             <p className="text-sm">
               У складу са чланом 16. став 1. Закона о Јединственом бирачком списку
               (,,Службени гласник Републике Србије" број 104/2009 и 99/2011) подносим:
             </p>
-            <h1 className="font-bold text-lg tracking-wider">ЗАХТЕВ</h1>
+            <h1 className="font-bold text-lg tracking-wider pt-2">ЗАХТЕВ</h1>
             <h2 className="font-bold text-lg tracking-wider">
               ЗА УПИС У БИРАЧКИ СПИСАК ПОДАТКА<br />
               ДА ЋЕ БИРАЧ ГЛАСАТИ У ИНОСТРАНСТВУ
             </h2>
           </div>
 
-          <div className="space-y-3">
+          <div className="space-y-2">
             <FormFieldItem label="1. Име и презиме:" name="fullName" register={register} errors={errors} />
             <FormFieldItem label="2. Место рођења:" name="placeOfBirth" register={register} errors={errors} />
             <FormFieldItem label="3. Јединствени матични број грађана:" name="jmbg" register={register} errors={errors} />
@@ -97,11 +97,11 @@ export function SignatureForm() {
             <FormFieldItem label="6. Град, држава – где желим да гласам у иностранству:" name="votingCity" register={register} errors={errors} />
           </div>
 
-          <p className="text-sm pt-4">
+          <p className="text-sm pt-2">
             Уз захтев прилажем копију пасоша/личне карте Републике Србије.
           </p>
           
-          <div className="grid grid-cols-3 gap-4 pt-4">
+          <div className="grid grid-cols-3 gap-4 pt-2">
             <div className="col-span-1">
               <FormFieldItem label="(датум)" name="date" register={register} errors={errors} labelInside={true} />
             </div>
@@ -110,13 +110,13 @@ export function SignatureForm() {
             </div>
           </div>
           
-          <div className="space-y-3 pt-2">
+          <div className="space-y-2 pt-1">
              <FormFieldItem label="(телефон)" name="phone" register={register} errors={errors} labelInside={true} />
              <FormFieldItem label="(и-мејл)" name="email" type="email" register={register} errors={errors} labelInside={true} />
           </div>
 
 
-          <div className="space-y-1 pt-4 no-print">
+          <div className="space-y-1 pt-2 no-print">
             <Label className="font-normal">Потпис:</Label>
             <SignaturePad onSignatureChange={handleDrawnSignatureChange} />
             {errors.signature && <p className="text-sm text-red-600 pt-1">{errors.signature.message}</p>}
@@ -124,7 +124,7 @@ export function SignatureForm() {
           
           <Controller name="signature" control={control} render={({ field }) => <input type="hidden" {...field} />} />
 
-          <div className="hidden print:block pt-8">
+          <div className="hidden print:block pt-4">
               {signatureData ? (
                   <div className="pt-2">
                       <Image src={signatureData} alt="User Signature" width={200} height={100} className="mt-2" />

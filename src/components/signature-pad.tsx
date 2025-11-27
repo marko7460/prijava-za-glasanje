@@ -35,7 +35,7 @@ export function SignaturePad({ onSignatureChange, className }: SignaturePadProps
         const { strokeStyle, lineWidth, lineCap, lineJoin } = ctx;
         const data = ctx.getImageData(0, 0, canvas.width, canvas.height);
         canvas.width = parent.clientWidth;
-        canvas.height = 192; // h-48
+        canvas.height = 128; // h-32
         ctx.putImageData(data, 0, 0);
         ctx.strokeStyle = strokeStyle;
         ctx.lineWidth = lineWidth;
@@ -110,7 +110,7 @@ export function SignaturePad({ onSignatureChange, className }: SignaturePadProps
   }, [isDrawing, onSignatureChange]);
 
   return (
-    <div className="relative w-full h-48 rounded-lg bg-white border border-dashed border-gray-400">
+    <div className="relative w-full h-32 rounded-lg bg-white border border-dashed border-gray-400">
       <canvas ref={canvasRef} className="w-full h-full" />
       <Button
         type="button"
