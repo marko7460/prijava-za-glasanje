@@ -43,15 +43,15 @@ export function SignatureForm() {
   } = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      fullName: 'Марко Влаховић',
-      placeOfBirth: 'Београд, Србија',
-      jmbg: '0704985710217',
-      addressSerbia: 'Стевана Дукића 24/25, 11060 Београд',
-      addressAbroad: '692 Citadel Parade, V6B1W8 Vancouver, BC, Canada',
+      fullName: 'Љубиша Прелетачевић',
+      placeOfBirth: 'Младеновац, Србија',
+      jmbg: '0101989222333',
+      addressSerbia: 'Ива Андрића 77/29, 11060 Београд',
+      addressAbroad: '1000 Main St, V7K8M9 Whistler, BC, Canada',
       votingCity: 'Ванкувер, Канада',
       date: '11/06/2023',
-      phone: '+17786805478',
-      email: 'vlahovic74@gmail.com',
+      phone: '+18885557778',
+      email: 'myemail@gmail.com',
       signature: '',
     },
   });
@@ -75,8 +75,8 @@ export function SignatureForm() {
   return (
     <Card className="w-full printable-area shadow-lg bg-white font-serif text-black">
       <form onSubmit={handleSubmit(onSubmit)}>
-        <CardContent className="p-8 sm:p-12 space-y-4">
-          <div className="text-center space-y-4 mb-8">
+        <CardContent className="p-8 sm:p-12 space-y-2">
+          <div className="text-center space-y-2 mb-6">
             <p className="text-sm">
               У складу са чланом 16. став 1. Закона о Јединственом бирачком списку
               (,,Службени гласник Републике Србије" број 104/2009 и 99/2011) подносим:
@@ -88,7 +88,7 @@ export function SignatureForm() {
             </h2>
           </div>
 
-          <div className="space-y-6">
+          <div className="space-y-3">
             <FormFieldItem label="1. Име и презиме:" name="fullName" register={register} errors={errors} />
             <FormFieldItem label="2. Место рођења:" name="placeOfBirth" register={register} errors={errors} />
             <FormFieldItem label="3. Јединствени матични број грађана:" name="jmbg" register={register} errors={errors} />
@@ -97,11 +97,11 @@ export function SignatureForm() {
             <FormFieldItem label="6. Град, држава – где желим да гласам у иностранству:" name="votingCity" register={register} errors={errors} />
           </div>
 
-          <p className="text-sm pt-8">
+          <p className="text-sm pt-4">
             Уз захтев прилажем копију пасоша/личне карте Републике Србије.
           </p>
           
-          <div className="grid grid-cols-3 gap-8 pt-8">
+          <div className="grid grid-cols-3 gap-4 pt-4">
             <div className="col-span-1">
               <FormFieldItem label="(датум)" name="date" register={register} errors={errors} labelInside={true} />
             </div>
@@ -110,13 +110,13 @@ export function SignatureForm() {
             </div>
           </div>
           
-          <div className="space-y-6 pt-4">
+          <div className="space-y-3 pt-2">
              <FormFieldItem label="(телефон)" name="phone" register={register} errors={errors} labelInside={true} />
              <FormFieldItem label="(и-мејл)" name="email" type="email" register={register} errors={errors} labelInside={true} />
           </div>
 
 
-          <div className="space-y-2 pt-8 no-print">
+          <div className="space-y-1 pt-4 no-print">
             <Label className="font-normal">Потпис:</Label>
             <SignaturePad onSignatureChange={handleDrawnSignatureChange} />
             {errors.signature && <p className="text-sm text-red-600 pt-1">{errors.signature.message}</p>}
@@ -124,22 +124,22 @@ export function SignatureForm() {
           
           <Controller name="signature" control={control} render={({ field }) => <input type="hidden" {...field} />} />
 
-          <div className="hidden print:block pt-12">
+          <div className="hidden print:block pt-8">
               {signatureData ? (
-                  <div className="pt-4">
+                  <div className="pt-2">
                       <Image src={signatureData} alt="User Signature" width={200} height={100} className="mt-2" />
                       <div className="border-t border-black w-72"></div>
                       <p className="text-sm text-center w-72">(потпис)</p>
                   </div>
               ) : (
-                  <div className="pt-4">
+                  <div className="pt-2">
                       <div className="border-t border-black w-72"></div>
                       <p className="text-sm text-center w-72">(потпис)</p>
                   </div>
               )}
           </div>
         </CardContent>
-        <div className="flex justify-end gap-4 no-print border-t pt-6 p-8">
+        <div className="flex justify-end gap-4 no-print border-t pt-4 p-6">
           <Button type="button" variant="outline" onClick={handlePrint} className="text-black border-black"><Printer className="mr-2 h-4 w-4" /> Штампај</Button>
         </div>
       </form>
